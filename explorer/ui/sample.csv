@@ -1,0 +1,5 @@
+event_id,timestamp,category,value
+1,2026-06-28T15:00:00Z,Direct,480
+2,2026-06-28T16:00:00Z,Retail,120
+3,2026-06-29T10:00:00Z,Direct,500
+4,2026-06-29T11:00:00Z,Partner,230

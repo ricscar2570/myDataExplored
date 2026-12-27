@@ -84,8 +84,9 @@ describe('Dashboard Component', () => {
 
     // Simulate selecting a category in the filter panel
     const categoryDropdown = screen.getByLabelText(/Filter by Category/i);
-    await userEvent.click(categoryDropdown);
-    await userEvent.click(await screen.findByRole('option', {name: 'Finance'}));
+    const user = userEvent.setup();
+    await user.click(categoryDropdown);
+    await user.click(await screen.findByRole('option', {name: 'Finance'}));
     expect(fetch).toHaveBeenLastCalledWith('/api/data?category=Finance');
 
     // Wait for the filtered data to be displayed

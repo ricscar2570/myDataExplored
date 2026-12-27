@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>myDataExplored · Data workspace</title>
+<link rel="stylesheet" href="/ui.css"></head>
+<body>
+<header><nav><b><span>◩</span> myDataExplored</b><small id="mode">LOCAL WORKSPACE</small><button id="open" class="primary">＋ Publish CSV</button></nav></header>
+<main>
+<aside>
+<div class="cap">Data catalog</div>
+<label>Find a product<input type="search" id="search" placeholder="Search products"></label>
+<div id="products"></div>
+<div class="cap">Saved views</div>
+<div id="views"></div>
+</aside>
+<article>
+<div role="status" id="status"></div>
+<p id="empty" hidden>No published products yet. Start with the sample CSV.</p>
+<div id="workspace" hidden>
+<div class="cap" id="meta"></div>
+<h1 id="name"></h1>
+<p id="info"></p>
+<div id="warning" hidden></div>
+<div class="stats" id="stats"></div>
+<section>
+<h2>Explore the latest release</h2>
+<form id="builder">
+<label>Group by<select id="dim"><option value="category">Category</option><option value="day">Day (UTC)</option></select></label>
+<label>Measure<select id="measure"><option value="total">Total value</option><option value="records">Row count</option><option value="mean">Mean value</option></select></label>
+<label>Category equals<input id="filter" maxlength="48" placeholder="All categories"></label>
+<button class="primary">Run</button></form>
+<p id="caption"></p>
+<div id="chart"></div>
+<div class="actions"><button id="csv">Export results</button><button id="save">Save view</button></div>
+</section>
+<section>
+<h2>Quality &amp; lineage</h2>
+<p>History includes rejected refreshes. Select a run for its checks and source fingerprint.</p>
+<div id="runs"></div>
+</section>
+</div>
+</article>
+</main>
+<dialog id="publish"><form id="upload">
+<div class="cap">Full snapshot · synthetic data only</div><h2>Publish a data product</h2>
+<p>Use <a href="/sample.csv" download>the sample CSV</a> or a matching file under 1 MB. Keep the four headers in order. Values are non-negative integers.</p>
+<label>Product ID<input required id="product" pattern="[a-z][a-z0-9_]{1,39}" value="sample_orders"></label>
+<label>Owner<input required id="owner" minlength="2" maxlength="40" value="Commerce"></label>
+<label>Expected rows<input type="number" required id="expected" value="4" min="1" max="10000000"></label>
+<label>Check time (UTC)<input required id="asof" value="2026-06-29T12:00:00Z"></label>
+<label>CSV file<input required id="file" type="file" accept=".csv"></label>
+<p id="feedback" role="alert"></p>
+<div class="actions"><button type="button" id="cancel">Close</button><button class="primary">Validate &amp; publish</button></div>
+</form></dialog>
+<script src="/ui.js"></script>
+</body></html>
