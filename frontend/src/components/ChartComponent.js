@@ -2,7 +2,10 @@
 import React from 'react';
 import HighchartsReact from 'highcharts-react-official'; // React wrapper for Highcharts
 import Highcharts from 'highcharts'; // Highcharts library
+import Accessibility from 'highcharts/modules/accessibility';
 import { Box, Typography } from '@mui/material'; // Material-UI components
+
+Accessibility(Highcharts);
 
 // ChartComponent: Renders an interactive chart
 function ChartComponent({ data }) {

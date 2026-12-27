@@ -69,7 +69,7 @@ def stage(db, path):
         create or replace temp table candidate as
         select case when regexp_full_match(event_id::varchar,'[1-9][0-9]{0,17}')
                     then try_cast(event_id as bigint) end as id,
-          case when regexp_full_match("timestamp"::varchar,'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z')
+          case when left("timestamp"::varchar, 4) <> '0000' and regexp_full_match("timestamp"::varchar,'[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z')
                     then try_strptime("timestamp"::varchar,'%Y-%m-%dT%H:%M:%SZ') end as ts,
           case when regexp_full_match(category::varchar,'[A-Za-z][A-Za-z0-9 _-]{0,47}')
                     then category::varchar end as category,

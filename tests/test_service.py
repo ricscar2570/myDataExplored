@@ -97,3 +97,17 @@ def test_main(monkeypatch, tmp_path):
     monkeypatch.setattr(sys, "argv", ["service", "--demo", "--db", str(tmp_path/"lab.duckdb")])
     s.main()
     assert len(seen) == 3
+
+
+def test_cli(tmp_path, capsys):
+    from explorer.__main__ import main
+    path = ["--db", str(tmp_path/"lab.db")]
+    publish = path+["publish", "daily", str(s.UI/"sample.csv"), "--owner", "Lab",
+                    "--as-of", "2026-06-29T12:00:00Z", "--expected"]
+    assert main(publish+["4"]) == 0
+    assert main(publish+["5"]) == 2
+    assert main(path+["catalog"]) == 0
+    assert main(path+["history", "daily"]) == 0
+    assert main(path+["query", "daily"]) == 0
+    assert main(path+["metrics"]) == 0
+    assert 'mde_blocked{product="daily"} 1' in capsys.readouterr().out
