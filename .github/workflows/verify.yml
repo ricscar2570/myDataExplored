@@ -56,3 +56,25 @@ jobs:
           name: myDataExplored-demo
           include-hidden-files: true
           path: .local/myDataExplored.html
+  platform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install -r tests/requirements.txt
+          coverage run --source=explorer -m pytest -q
+          coverage run --append --source=explorer -m explorer.atlas
+          coverage run --append --source=explorer -m explorer.benchmark
+          coverage report -m --fail-under=95
+      - shell: bash
+        run: python -m explorer.benchmark --rows 10000000 | tee benchmark.json
+      - uses: actions/upload-artifact@v6
+        with:
+          name: platform-benchmark
+          path: benchmark.json

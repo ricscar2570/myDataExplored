@@ -69,7 +69,8 @@ async function run(){
   }
 }
 async function select(item){
-  current=item;list();invalidate();
+  current=item;epoch++;list();invalidate();
+  $('dim').value='category';$('measure').value='total';
   $('filter').value='';$('workspace').hidden=false;
   $('meta').textContent=item.contract+' / '+item.owner;
   $('name').textContent=item.name;

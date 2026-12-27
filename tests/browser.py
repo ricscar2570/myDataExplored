@@ -60,6 +60,23 @@ with tempfile.TemporaryDirectory() as work, core.connect(":memory:") as db, sync
         page.click("#cancel")
         expect(page.locator("#warning")).to_contain_text("volume")
         expect(page.locator(".bar")).to_have_count(3)
+        # Exercise simultaneous retries on a new product against the live threaded server.
+        from concurrent.futures import ThreadPoolExecutor
+        import json
+        from urllib.request import Request, urlopen
+        payload = dict(name="parallel", owner="Ops", expected=4, as_of="2026-06-29T12:00:00Z",
+                       csv=(UI/"sample.csv").read_text())
+        def send(_):
+            req = Request(f"http://127.0.0.1:{http.server_port}/publish",
+                          data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
+            with urlopen(req, timeout=15) as result:
+                return json.load(result)
+        with ThreadPoolExecutor(4) as pool:
+            receipts = list(pool.map(send, range(8)))
+        assert [x["state"] for x in receipts].count("published") == 1
+        assert [x["state"] for x in receipts].count("replay") == 7
+        assert len({x["active"] for x in receipts}) == 1
+        print("CONCURRENCY PASS: 1 publication, 7 replays")
         http.shutdown()
         target = Path(work)/"demo.html"
         export(target)
