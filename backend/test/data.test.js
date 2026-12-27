@@ -1,7 +1,7 @@
 // Import required libraries and modules
 const chai = require('chai'); // Assertion library
 const chaiHttp = require('chai-http'); // Extension for HTTP request testing
-const server = require('../server'); // Import the backend server
+const server = require('./app'); // Disposable Data API fixture
 const Data = require('../models/Data'); // Import the MongoDB data model
 
 // Use chai-http for HTTP testing
@@ -36,21 +36,22 @@ describe('Data API', () => {
       { category: 'Health', value: 50 },
     ]);
 
-    // Send a GET request to /api/data/aggregate
-    chai
-      .request(server)
-      .get('/api/data/aggregate')
-      .end((err, res) => {
-        expect(res).to.have.status(200); // Expect HTTP status 200
-        expect(res.body).to.be.an('array'); // Expect the response body to be an array
+    const res = await chai.request(server).get('/api/data/aggregate');
+    expect(res).to.have.status(200);
+    expect(res.body).to.be.an('array').with.lengthOf(2);
+    expect(res.body).to.deep.include({ _id: 'Finance', totalValue: 300 });
+    expect(res.body).to.deep.include({ _id: 'Health', totalValue: 50 });
+  });
 
-        // Verify the aggregated data
-        const financeData = res.body.find((item) => item._id === 'Finance');
-        const healthData = res.body.find((item) => item._id === 'Health');
-
-        expect(financeData).to.include({ _id: 'Finance', totalValue: 300 }); // Finance total should be 300
-        expect(healthData).to.include({ _id: 'Health', totalValue: 50 }); // Health total should be 50
-      });
+  it('updates, deletes and handles invalid requests', async () => {
+    const row = await Data.create({category: 'Finance', value: 2});
+    const url = '/api/data/' + row.id;
+    expect((await chai.request(server).post('/api/data').send({})).status).to.equal(400);
+    expect((await chai.request(server).put(url).send({})).status).to.equal(400);
+    expect((await chai.request(server).put(url).send({value: 0})).body.value).to.equal(0);
+    expect((await chai.request(server).delete(url)).status).to.equal(200);
+    expect((await chai.request(server).delete(url)).status).to.equal(404);
+    expect((await chai.request(server).put(url).send({value: 1})).status).to.equal(404);
   });
 
   // Test case: POST /api/data should add a new data entry

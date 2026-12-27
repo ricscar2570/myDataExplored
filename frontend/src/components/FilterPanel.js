@@ -15,6 +15,8 @@ function FilterPanel({ setCategory }) {
       <InputLabel id="category-label">Filter by Category</InputLabel>
       {/* Dropdown menu for selecting a category */}
       <Select
+        defaultValue=""
+        label="Filter by Category"
         labelId="category-label" // Links the label to the dropdown
         id="category-select" // Unique ID for the dropdown
         onChange={handleCategoryChange} // Triggered when the selection changes

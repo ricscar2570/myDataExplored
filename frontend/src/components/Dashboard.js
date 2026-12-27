@@ -40,6 +40,7 @@ function Dashboard() {
 
   return (
     <Box mt={4}>
+      <h1>MyDataExplored Dashboard</h1>
       {/* Render the FilterPanel and pass the setCategory function */}
       <FilterPanel setCategory={setCategory} />
 
@@ -55,7 +56,13 @@ function Dashboard() {
         </Alert>
       ) : (
         // Render the ChartComponent with the fetched data
-        <ChartComponent data={data} />
+        <>
+          <ChartComponent data={data} />
+          <details>
+            <summary>View source values</summary>
+            {data.map((row, i) => <p key={i}>{row.category}: {row.value}</p>)}
+          </details>
+        </>
       )}
     </Box>
   );
