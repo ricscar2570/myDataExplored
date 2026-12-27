@@ -1,0 +1,80 @@
+name: Data platform verification
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+env:
+  AWS_EC2_METADATA_DISABLED: "true"
+  CI: "true"
+jobs:
+  data-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mongo:
+        image: mongo:7.0
+        ports:
+          - 27017/tcp
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund && npm test
+        working-directory: backend
+        env:
+          MDE_TEST_MONGO_PORT: ${{ job.services.mongo.ports[27017] }}
+  react:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund && npm test -- --runInBand
+        working-directory: frontend
+  workspace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install -r explorer/requirements.txt playwright==1.55.0
+          python -m explorer.atlas
+          PYTHONPATH=. python tests/browser.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: myDataExplored-demo
+          include-hidden-files: true
+          path: .local/myDataExplored.html
+  platform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install -r tests/requirements.txt
+          coverage run --source=explorer -m pytest -q
+          coverage run --append --source=explorer -m explorer.atlas
+          coverage run --append --source=explorer -m explorer.benchmark
+          coverage report -m --fail-under=95
+      - shell: bash
+        run: python -m explorer.benchmark --rows 10000000 | tee benchmark.json
+      - uses: actions/upload-artifact@v6
+        with:
+          name: platform-benchmark
+          path: benchmark.json
